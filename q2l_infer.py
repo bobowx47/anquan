@@ -17,7 +17,7 @@ import torch.utils.data
 import torch.utils.data.distributed
 
 import _init_paths
-from dataset.get_dataset import get_datasets
+from dataset.get_custom_dataset import get_datasets
 
 
 from utils.logger import setup_logger
@@ -33,8 +33,8 @@ def parser_args():
     available_models = ['Q2L-R101-448', 'Q2L-R101-576', 'Q2L-TResL-448', 'Q2L-TResL_22k-448', 'Q2L-SwinL-384', 'Q2L-CvT_w24-384']
 
     parser = argparse.ArgumentParser(description='Query2Label for multilabel classification')
-    parser.add_argument('--dataname', help='dataname', default='my_dataset', choices=['coco14', 'my_dataset'])
-    parser.add_argument('--dataset_dir', help='dir of dataset', default='/data/chenyuan/engineeringsupervision/datasets/q2lall')
+    parser.add_argument('--dataname', help='dataname', default='coco14', choices=['coco14', 'shr'])
+    parser.add_argument('--dataset_dir', help='dir of dataset', default='/comp_robot/liushilong/data/COCO14/')
     
     parser.add_argument('--img_size', default=448, type=int,
                         help='image size. default(448)')
