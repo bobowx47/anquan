@@ -46,13 +46,7 @@ Download [MS-COCO 2014](https://cocodataset.org/#download).
 5. Train
 ```sh
 # single process
-python main_mlc_custom.py --dataset_dir '/data/chenyuan/engineeringsupervision/datasets/q2lall' --backbone resnet101 --dataname my_dataset --batch-size 32 --print-freq 100 --output "/data/chenyuan/engineeringsupervision/query2labels-main/output_r101" --world-size 1 --rank 0 --dist-url tcp://127.0.0.1:3717 --gamma_pos 0 --gamma_neg 2 --dtgfl --epochs 80 --lr 1e-4 --optim AdamW --pretrained --num_class 18 --img_size 448 --weight-decay 1e-2 --cutout --n_holes 1 --cut_fact 0.5 --hidden_dim 2048 --dim_feedforward 8192 --enc_layers 1 --dec_layers 2 --nheads 4 --early-stop --amp 
-
-python main_mlc_custom.py --dataset_dir '/data/chenyuan/engineeringsupervision/datasets/q2lall' --backbone swin_B_224_22k --dataname my_dataset --batch-size 32 --print-freq 100 --output "/data/chenyuan/engineeringsupervision/query2labels-main/es_output_swintran" --world-size 1 --rank 0 --dist-url tcp://127.0.0.1:3717 --gamma_pos 0 --gamma_neg 2 --dtgfl --epochs 80 --lr 1e-4 --optim AdamW --pretrained --num_class 18 --img_size 224 --weight-decay 1e-2 --cutout --n_holes 1 --cut_fact 0.5 --hidden_dim 2048 --dim_feedforward 8192 --enc_layers 1 --dec_layers 2 --nheads 4 --early-stop --amp --keep_input_proj
-
-Test
-python q2l_infer_custom.py -a 'Q2L-R101-448' --config "/data/chenyuan/engineeringsupervision/query2labels-main/output_r101/config.json" -b 16 --resume '/data/chenyuan/engineeringsupervision/query2labels-main/output_r101/model_best.pth.tar'
-#python q2l_infer.py --image_path "/data/chenyuan/engineeringsupervision/datasets/q2lall/val/Images/0000114.jpg" --resume "/data/chenyuan/engineeringsupervision/query2labels-main/es_output1/model_best.pth.tar" --backbone resnet101 --num_class 18 --img_size 448 --hidden_dim 2048  --dim_feedforward 8192 --enc_layers 1 --dec_layers 2 --nheads 4
+python main_mlc_custom.py --dataset_dir '/data/chenyuan/engineeringsupervision/datasets/q2lall' --backbone swin_L_384_22k --dataname shr --batch-size 8 --print-freq 100 --output "/data/chenyuan/engineeringsupervision/query2labels-main2/output_shr_SwinL-384" --world-size 1 --rank 0 --dist-url tcp://127.0.0.1:3717 --gamma_pos 0 --gamma_neg 2 --dtgfl --epochs 80 --lr 1e-4 --optim AdamW --pretrained --num_class 18 --img_size 384 --weight-decay 1e-2 --cutout --n_holes 1 --cut_fact 0.5 --hidden_dim 1536 --dim_feedforward 8192 --enc_layers 1 --dec_layers 2 --nheads 4 --early-stop --amp
 
 # single node multi processes
 python -m torch.distributed.launch --nproc_per_node=2 \
@@ -83,6 +77,8 @@ main_mlc.py \
 | Q2L-CvT_w24-384  | 91.3 | [model](https://cloud.tsinghua.edu.cn/d/a1560cd327dc45d0ad8e/), [log](https://cloud.tsinghua.edu.cn/d/a1560cd327dc45d0ad8e/?p=%2FQ2L-logs&mode=list) |[link](https://drive.google.com/drive/folders/1_hu98VQ4zZ6F65OvhJzTbp2W3sqaLywP?usp=sharing) |
 
 ## Test pretrained models
+python q2l_infer_custom.py -a 'Q2L-R101-512' --config "/data/chenyuan/engineeringsupervision/query2labels-main2/output_shr_r101/config.json" -b 16 --resume '/data/chenyuan/engineeringsupervision/query2labels-main2/output_shr_r101/model_best.pth.tar'
+python q2l_infer_custom.py -a 'Q2L-SwinL-384' --config "/data/chenyuan/engineeringsupervision/query2labels-main2/output_shr_SwinL-384/config.json" -b 16 --resume '/data/chenyuan/engineeringsupervision/query2labels-main2/output_shr_SwinL-384/model_best.pth.tar'
 ```sh
 python q2l_infer.py -a modelname --config /path/to/json/file --resume /path/to/pkl/file [other args]
 e.g.
