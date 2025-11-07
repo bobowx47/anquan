@@ -6,7 +6,6 @@ import time
 from typing import List
 import json
 import numpy as np
-
 import torch
 import torch.nn as nn
 import torch.nn.parallel
@@ -30,11 +29,11 @@ from utils.slconfig import get_raw_dict
 
 
 def parser_args():
-    available_models = ['Q2L-R101-448', 'Q2L-R101-576', 'Q2L-TResL-448', 'Q2L-TResL_22k-448', 'Q2L-SwinL-384', 'Q2L-CvT_w24-384']
+    available_models = ['Q2L-R101-448', 'Q2L-R101-512', 'Q2L-R101-576', 'Q2L-TResL-448', 'Q2L-TResL_22k-448', 'Q2L-SwinL-384', 'Q2L-CvT_w24-384']
 
     parser = argparse.ArgumentParser(description='Query2Label for multilabel classification')
-    parser.add_argument('--dataname', help='dataname', default='my_dataset', choices=['coco14', 'my_dataset'])
-    parser.add_argument('--dataset_dir', help='dir of dataset', default='/data/chenyuan/engineeringsupervision/datasets/q2lall')
+    parser.add_argument('--dataname', help='dataname', default='coco14', choices=['coco14', 'shr'])
+    parser.add_argument('--dataset_dir', help='dir of dataset', default='/comp_robot/liushilong/data/COCO14/')
     
     parser.add_argument('--img_size', default=448, type=int,
                         help='image size. default(448)')
@@ -50,7 +49,7 @@ def parser_args():
     parser.add_argument('--loss', metavar='LOSS', default='asl', 
                         choices=['asl'],
                         help='loss functin')
-    parser.add_argument('--num_class', default=80, type=int,
+    parser.add_argument('--num_class', default=18, type=int,
                         help="Number of classes.")
     parser.add_argument('-j', '--workers', default=8, type=int, metavar='N',
                         help='number of data loading workers (default: 8)')
@@ -196,6 +195,8 @@ def main_worker(args, logger):
 
 
     # optionally resume from a checkpoint
+    args.resume = '/data/chenyuan/engineeringsupervision/query2labels-main2/output_shr_SwinL-384/model_best.pth.tar'
+    print(args.resume)
     if args.resume:
         if os.path.isfile(args.resume):
             logger.info("=> loading checkpoint '{}'".format(args.resume))
@@ -255,15 +256,13 @@ def validate(val_loader, model, criterion, args, logger):
             losses.update(loss.item(), images.size(0))
             mem.update(torch.cuda.max_memory_allocated() / 1024.0 / 1024.0)
 
-            # save some data
-            # 源代码推理
+            # ===============================原始推理===============================
+            # # save some data
             # _item = torch.cat((output_sm.detach().cpu(), target.detach().cpu()), 1)
             # saved_data.append(_item)
-            # 合并无安全隐患
-            # 目标: 将18类 (0-17) 合并为10类
-            # 0-8 类 (索引 0 到 8) 保持不变
-            # 9-17 类 (索引 9 到 17) 合并为新的第 10 类 (索引 9)
-            
+            # ===============================原始推理===============================
+
+            # ===============================合并推理===============================
             # 1. 合并模型预测 (output_sm)
             # 取出 0-8 类的预测
             preds_unsafe = output_sm[:, 0:9]
@@ -285,6 +284,7 @@ def validate(val_loader, model, criterion, args, logger):
             # 3. 保存合并后的10类数据
             _item = torch.cat((preds_merged.detach().cpu(), target_merged.detach().cpu()), 1)
             saved_data.append(_item)
+            # ===============================合并推理===============================
 
 
             # measure elapsed time
@@ -312,15 +312,17 @@ def validate(val_loader, model, criterion, args, logger):
         if dist.get_rank() == 0:
             print("Calculating mAP:")
             filenamelist = ['saved_data_tmp.{}.txt'.format(ii) for ii in range(dist.get_world_size())]
-
-            # 原mAP计算
-            # metric_func = voc_mAP                
+            
+            metric_func = voc_mAP 
+            # ===============================原始mAP计算===============================               
             # mAP, aps = metric_func([os.path.join(args.output, _filename) for _filename in filenamelist], args.num_class, return_each=True)
-            metric_func = voc_mAP
-            # 原始类别数是 args.num_class (即18)
-            # 我们将其硬编码为 10，因为我们已经将数据合并为10类
+            # ===============================原始mAP计算===============================
+
+            
+            # ===============================合并mAP计算===============================
             num_classes_for_eval = 10 
             mAP, aps = metric_func([os.path.join(args.output, _filename) for _filename in filenamelist], num_classes_for_eval, return_each=True)
+            # ===============================合并mAP计算===============================
             
             logger.info("  mAP: {}".format(mAP))
             logger.info("   aps: {}".format(np.array2string(aps, precision=5)))

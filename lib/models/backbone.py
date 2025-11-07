@@ -28,11 +28,10 @@ def get_model_path(modelname):
         Config your pretrained model path here!
     """
     # raise NotImplementedError("Please config your pretrained modelpath!")
-    pretrained_dir = ''
+    pretrained_dir = '/data/chenyuan/engineeringsupervision/query2labels-main2/backbone'
     PTDICT = {
         'CvT_w24': 'CvT-w24-384x384-IN-22k.pth',
         'swin_L_384_22k': 'swin_large_patch4_window12_384_22k.pth',
-        'swin_B_224_22k': 'swin_base_patch4_window7_224_22k.pth',
         'tresnetl': 'tresnet_l_448.pth',
         'tresnetxl': 'tresnet_xl_448.pth',
         'tresnetl_v2': 'tresnet_l_v2_miil_21k.pth',
